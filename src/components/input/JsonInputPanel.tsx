@@ -2,7 +2,9 @@ import { ClearOutlined, CopyOutlined, FileTextOutlined, PlayCircleOutlined } fro
 import { Button, Card, Input, Space, Typography } from 'antd';
 
 type JsonInputPanelProps = {
+  projectName: string;
   value: string;
+  onProjectNameChange: (value: string) => void;
   onChange: (value: string) => void;
   onParse: () => void;
   onClear: () => void;
@@ -11,7 +13,9 @@ type JsonInputPanelProps = {
 };
 
 export function JsonInputPanel({
+  projectName,
   value,
+  onProjectNameChange,
   onChange,
   onParse,
   onClear,
@@ -38,6 +42,21 @@ export function JsonInputPanel({
         </Space>
       }
     >
+      <div className="project-name-row">
+        <div>
+          <Typography.Text strong>Project name</Typography.Text>
+          <Typography.Paragraph type="secondary" className="field-help">
+            One extract creates one project. Detected paths stay inside that project for future comparison.
+          </Typography.Paragraph>
+        </div>
+        <Input
+          value={projectName}
+          onChange={(event) => onProjectNameChange(event.target.value)}
+          placeholder="Example: Dog Translator US - April"
+          maxLength={80}
+          showCount
+        />
+      </div>
       <Typography.Text type="secondary">
         Expected shape: root object with keyword rows at <Typography.Text code>data.data</Typography.Text>.
       </Typography.Text>

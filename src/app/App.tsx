@@ -1,5 +1,10 @@
 import { DashboardPage } from '../pages/DashboardPage';
+import { AuthGate } from '../components/auth/AuthGate';
 
 export function App() {
-  return <DashboardPage />;
+  return (
+    <AuthGate>
+      <DashboardPage />
+    </AuthGate>
+  );
 }

@@ -1,23 +1,28 @@
-import { BarChartOutlined } from '@ant-design/icons';
-import { Space, Typography } from 'antd';
+import { MenuOutlined, SearchOutlined, YoutubeFilled } from '@ant-design/icons';
+import { Button, Input, Space, Typography } from 'antd';
 import { AuthStatus } from '../auth/AuthStatus';
 
 export function PageHeader() {
   return (
     <header className="page-header">
-      <Space size={14} align="center">
+      <Space size={12} align="center" className="brand-area">
+        <Button className="menu-button" type="text" icon={<MenuOutlined />} />
         <div className="brand-mark">
-          <BarChartOutlined />
+          <YoutubeFilled />
         </div>
         <div>
-          <Typography.Title level={2} className="page-title">
-            Keyword Rank Workbench
+          <Typography.Title level={3} className="page-title">
+            Keyword Workbench
           </Typography.Title>
-          <Typography.Text type="secondary">
-            Paste API JSON, inspect keywords by rank and path, copy clean exports.
-          </Typography.Text>
         </div>
       </Space>
+      <div className="header-search">
+        <Input
+          readOnly
+          prefix={<SearchOutlined />}
+          value="Paste API JSON, parse projects, copy keyword exports"
+        />
+      </div>
       <AuthStatus />
     </header>
   );

@@ -1,8 +1,9 @@
-import { Col, Empty, Row, Tabs } from 'antd';
+import { Col, Empty, Row, Tabs, Typography } from 'antd';
 import type { TabsProps } from 'antd';
 import { CopyToolbar } from '../components/common/CopyToolbar';
 import { PageHeader } from '../components/common/PageHeader';
 import { StatsGrid } from '../components/common/StatsGrid';
+import { UserPathHistory } from '../components/common/UserPathHistory';
 import { KeywordFilters } from '../components/filters/KeywordFilters';
 import { PathGroups } from '../components/groups/PathGroups';
 import { RankGroups } from '../components/groups/RankGroups';
@@ -50,55 +51,72 @@ export function DashboardPage() {
     <main className="app-shell">
       <PageHeader />
 
-      <section className="hero-strip">
-        <img
-          src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80"
-          alt=""
-          aria-hidden="true"
-        />
-      </section>
-
-      <Row gutter={[16, 16]} align="stretch">
-        <Col xs={24} lg={15}>
-          <JsonInputPanel
-            value={workbench.rawInput}
-            onChange={workbench.setRawInput}
-            onParse={workbench.parseInput}
-            onClear={workbench.clearInput}
-            onLoadSample={workbench.loadSample}
-            onCopyInput={workbench.copyInput}
+      <div className="dashboard-layout">
+        <aside className="project-sidebar">
+          <UserPathHistory
+            onLoadProject={workbench.loadProject}
+            onDeleteProject={workbench.deleteProject}
           />
-        </Col>
-        <Col xs={24} lg={9}>
-          <StatsGrid
-            parsed={workbench.parsed}
-            filteredCount={workbench.filteredKeywords.length}
-          />
-        </Col>
-      </Row>
+        </aside>
 
-      <KeywordFilters
-        filters={workbench.filters}
-        paths={workbench.parsed?.paths ?? []}
-        onChange={workbench.setFilters}
-      />
+        <section className="workspace-panel">
+          <div className="workspace-title-row">
+            <div>
+              <Typography.Title level={2} className="workspace-title">
+                Keyword extraction
+              </Typography.Title>
+              <Typography.Text type="secondary">
+                Parse raw API responses into project keyword lists grouped by rank and path.
+              </Typography.Text>
+            </div>
+          </div>
 
-      <CopyToolbar
-        filteredCount={workbench.filteredKeywords.length}
-        onCopyFiltered={workbench.copyFiltered}
-        onCopyGroupedSheets={workbench.copyGroupedSheets}
-      />
+          <div className="workspace-stack">
+            <StatsGrid
+              parsed={workbench.parsed}
+              filteredCount={workbench.filteredKeywords.length}
+            />
 
-      <section className="output-section">
-        {workbench.parsed ? (
-          <Tabs defaultActiveKey="table" items={outputTabs} />
-        ) : (
-          <Empty
-            className="empty-state"
-            description="Paste JSON or load the sample, then parse to generate keyword groups."
-          />
-        )}
-      </section>
+            <Row gutter={[16, 16]} align="stretch">
+              <Col xs={24}>
+                <JsonInputPanel
+                  projectName={workbench.projectName}
+                  value={workbench.rawInput}
+                  onProjectNameChange={workbench.setProjectName}
+                  onChange={workbench.setRawInput}
+                  onParse={workbench.parseInput}
+                  onClear={workbench.clearInput}
+                  onLoadSample={workbench.loadSample}
+                  onCopyInput={workbench.copyInput}
+                />
+              </Col>
+            </Row>
+
+            <KeywordFilters
+              filters={workbench.filters}
+              paths={workbench.parsed?.paths ?? []}
+              onChange={workbench.setFilters}
+            />
+
+            <CopyToolbar
+              filteredCount={workbench.filteredKeywords.length}
+              onCopyFiltered={workbench.copyFiltered}
+              onCopyGroupedSheets={workbench.copyGroupedSheets}
+            />
+
+            <section className="output-section">
+              {workbench.parsed ? (
+                <Tabs defaultActiveKey="table" items={outputTabs} />
+              ) : (
+                <Empty
+                  className="empty-state"
+                  description="Paste JSON or load the sample, then parse to generate keyword groups."
+                />
+              )}
+            </section>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

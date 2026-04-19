@@ -16,7 +16,12 @@ Open the local Vite URL printed by the dev server.
 
 Firebase Auth is configured in `src/lib/firebase.ts` and reads `VITE_FIREBASE_*` environment variables. The provided `.env.example` contains the Firebase web config from the project brief.
 
-In Firebase Console, make sure Google sign-in is enabled under Authentication providers and that your local dev domain is allowed.
+In Firebase Console:
+
+- Enable Google sign-in under Authentication providers.
+- Add your local and hosted domains to the allowed domains list.
+- Enable Firestore to store per-user path history.
+- Deploy `firestore.rules` so users can only read/write their own history.
 
 ## Key Files
 

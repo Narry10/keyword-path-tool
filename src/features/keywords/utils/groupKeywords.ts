@@ -1,8 +1,7 @@
-import { RANK_OPTIONS } from '../../../constants/keyword';
 import type { KeywordItem, PathGroup, RankGroup } from '../types/keyword';
 
 export function groupByRank(items: KeywordItem[]): RankGroup[] {
-  return RANK_OPTIONS.map((rank) => {
+  return getRanks(items).map((rank) => {
     const keywords = items.filter((item) => item.rank === rank);
     return {
       rank,
@@ -23,7 +22,7 @@ export function groupByPath(items: KeywordItem[]): PathGroup[] {
       path,
       count: pathKeywords.length,
       keywords: pathKeywords,
-      ranks: RANK_OPTIONS.map((rank) => {
+      ranks: getRanks(pathKeywords).map((rank) => {
         const keywords = pathKeywords.filter((item) => item.rank === rank);
         return {
           rank,
@@ -33,4 +32,8 @@ export function groupByPath(items: KeywordItem[]): PathGroup[] {
       }).filter((group) => group.count > 0),
     };
   });
+}
+
+function getRanks(items: KeywordItem[]) {
+  return Array.from(new Set(items.map((item) => item.rank))).sort((a, b) => a - b);
 }

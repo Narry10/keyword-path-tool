@@ -16,6 +16,7 @@ import { db } from '../../../lib/firebase';
 import type { UserProfile } from '../../../types/user';
 import type { ParsedPayload } from '../types/keyword';
 import type { UserProjectItem } from '../types/history';
+import { detectKeywordLanguage } from '../utils/detectLanguage';
 
 const BATCH_WRITE_LIMIT = 450;
 
@@ -101,11 +102,21 @@ export async function loadUserProject(
   const snapshot = await getDocs(keywordsQuery);
   const keywords = snapshot.docs.map((keywordDoc) => {
     const data = keywordDoc.data();
+    const keyword = String(data.keyword ?? '');
+    const language = data.languageCode
+      ? {
+          languageCode: String(data.languageCode),
+          languageName: String(data.languageName ?? data.languageCode),
+        }
+      : detectKeywordLanguage(keyword);
+
     return {
       id: keywordDoc.id,
-      keyword: String(data.keyword ?? ''),
+      keyword,
       rank: Number(data.rank ?? 0),
       path: String(data.path ?? project.path),
+      languageCode: language.languageCode,
+      languageName: language.languageName,
       diff: data.diff === null || data.diff === undefined ? null : Number(data.diff),
       score: data.score === null || data.score === undefined ? null : Number(data.score),
       hot: data.hot === null || data.hot === undefined ? null : Number(data.hot),
@@ -117,12 +128,16 @@ export async function loadUserProject(
     a.localeCompare(b),
   );
   const ranks = Array.from(new Set(keywords.map((item) => item.rank))).sort((a, b) => a - b);
+  const languages = Array.from(new Set(keywords.map((item) => item.languageCode))).sort((a, b) =>
+    a.localeCompare(b),
+  );
 
   return {
     count: project.keywordCount,
     keywords,
     paths,
     ranks,
+    languages,
     ignoredRows: 0,
   };
 }
@@ -190,6 +205,8 @@ async function saveProject(user: UserProfile, projectName: string, parsed: Parse
         keyword: item.keyword,
         rank: item.rank,
         path: item.path,
+        languageCode: item.languageCode,
+        languageName: item.languageName,
         diff: item.diff,
         score: item.score ?? null,
         hot: item.hot ?? null,

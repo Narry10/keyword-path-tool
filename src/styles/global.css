@@ -177,6 +177,46 @@ textarea {
   resize: vertical;
 }
 
+.ad-group-prompt-modal .ant-modal-content {
+  height: min(92vh, 920px);
+  display: flex;
+  flex-direction: column;
+}
+
+.ad-group-prompt-modal .ant-modal-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.ad-group-prompt-modal .ant-modal-body > .ant-space {
+  height: 100%;
+}
+
+.ad-group-prompt-modal .ant-space-item:last-child {
+  flex: 1;
+  min-height: 0;
+}
+
+.ad-group-prompt-input {
+  height: 100% !important;
+  min-height: min(68vh, 680px);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  resize: none;
+}
+
+.ad-group-dialog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ad-group-dialog-toolbar .ant-select {
+  min-width: 220px;
+}
+
 .project-name-row {
   display: grid;
   grid-template-columns: minmax(220px, 320px) minmax(280px, 1fr);
@@ -202,6 +242,49 @@ textarea {
 
 .full-width {
   width: 100%;
+}
+
+.filter-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.filter-primary-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) minmax(220px, 1fr) minmax(240px, 1.2fr);
+  gap: 18px;
+  align-items: end;
+}
+
+.filter-field {
+  min-width: 0;
+}
+
+.filter-field .ant-typography,
+.filter-rank-row .ant-typography {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.filter-rank-row {
+  min-width: 0;
+}
+
+.rank-range-segmented.ant-segmented {
+  width: 100%;
+}
+
+.rank-range-segmented .ant-segmented-group {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.rank-range-segmented .ant-segmented-item-label {
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  line-height: 32px;
+  white-space: nowrap;
 }
 
 .copy-toolbar {
@@ -398,6 +481,28 @@ textarea {
 
   .project-name-row {
     grid-template-columns: 1fr;
+  }
+
+  .ad-group-dialog-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ad-group-dialog-toolbar .ant-select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .filter-primary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .rank-range-segmented .ant-segmented-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rank-range-segmented .ant-segmented-item-label {
+    font-size: 12px;
   }
 
   .copy-toolbar {

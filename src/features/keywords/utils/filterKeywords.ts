@@ -1,4 +1,4 @@
-import { ALL_PATHS } from '../../../constants/keyword';
+import { ALL_LANGUAGES, ALL_PATHS } from '../../../constants/keyword';
 import type { FilterState, KeywordItem } from '../types/keyword';
 
 export function filterKeywords(items: KeywordItem[], filters: FilterState): KeywordItem[] {
@@ -9,11 +9,11 @@ export function filterKeywords(items: KeywordItem[], filters: FilterState): Keyw
       return false;
     }
 
-    if (item.rank < filters.rankFrom || item.rank > filters.rankTo) {
+    if (filters.language !== ALL_LANGUAGES && item.languageCode !== filters.language) {
       return false;
     }
 
-    if (filters.rankOneToTenOnly && (item.rank < 1 || item.rank > 10)) {
+    if (item.rank < filters.rankFrom || item.rank > filters.rankTo) {
       return false;
     }
 

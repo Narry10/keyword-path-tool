@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { App } from 'antd';
-import { ALL_PATHS, DEFAULT_RANK_FROM, DEFAULT_RANK_TO } from '../../../constants/keyword';
-import { copyText, formatGroupedSheetsText, formatKeywords, formatPathGroup, formatRankGroup } from '../../../lib/clipboard';
+import { ALL_PATHS, DEFAULT_LANGUAGE, DEFAULT_RANK_FROM, DEFAULT_RANK_TO } from '../../../constants/keyword';
+import type { SaveOption } from '../../../constants/keyword';
+import {
+  copyText,
+  formatAdGroupPrompt,
+  formatGroupedSheetsText,
+  formatKeywords,
+  formatPathGroup,
+  formatRankGroup,
+} from '../../../lib/clipboard';
 import { parseKeywordPayload } from '../../../lib/parser';
 import { samplePayloadText } from '../../../mock/samplePayload';
 import { useAuth } from '../../../app/providers/authContext';
@@ -20,15 +28,17 @@ import {
   loadUserProject,
   saveUserParseHistory,
 } from '../services/userKeywordHistory';
+import { deleteLocalProject, loadLocalProject, saveLocalParseHistory } from '../services/localKeywordHistory';
 import type { UserProjectItem } from '../types/history';
 import type { CopyFormat, FilterState, KeywordItem, ParsedPayload, PathGroup, RankGroup } from '../types/keyword';
 
 const defaultFilters: FilterState = {
   path: ALL_PATHS,
+  language: DEFAULT_LANGUAGE,
   rankFrom: DEFAULT_RANK_FROM,
   rankTo: DEFAULT_RANK_TO,
   search: '',
-  rankOneToTenOnly: true,
+  rankPreset: 'all',
   diffFrom: null,
   diffTo: null,
 };
@@ -40,6 +50,7 @@ export function useKeywordWorkbench() {
   const [rawInput, setRawInput] = useState('');
   const [parsed, setParsed] = useState<ParsedPayload | null>(null);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
+  const [saveOption, setSaveOption] = useState<SaveOption>('local');
 
   const filteredKeywords = useMemo(
     () => filterKeywords(parsed?.keywords ?? [], filters),
@@ -48,6 +59,18 @@ export function useKeywordWorkbench() {
 
   const rankGroups = useMemo(() => groupByRank(filteredKeywords), [filteredKeywords]);
   const pathGroups = useMemo(() => groupByPath(filteredKeywords), [filteredKeywords]);
+  const languages = useMemo(
+    () =>
+      Array.from(
+        new Map(
+          (parsed?.keywords ?? []).map((item) => [
+            item.languageCode,
+            { code: item.languageCode, name: item.languageName },
+          ]),
+        ).values(),
+      ).sort((a, b) => a.name.localeCompare(b.name)),
+    [parsed?.keywords],
+  );
 
   useEffect(() => {
     if (!parsed) {
@@ -58,13 +81,6 @@ export function useKeywordWorkbench() {
   }, [filteredKeywords.length, filters, parsed]);
 
   const parseInput = async () => {
-    const normalizedProjectName = projectName.trim();
-
-    if (!normalizedProjectName) {
-      message.error('Enter a project name before parsing.');
-      return;
-    }
-
     const result = parseKeywordPayload(rawInput);
 
     if (!result.ok) {
@@ -77,24 +93,57 @@ export function useKeywordWorkbench() {
     setFilters((current) => ({
       ...current,
       path: ALL_PATHS,
+      language: DEFAULT_LANGUAGE,
       rankFrom: DEFAULT_RANK_FROM,
       rankTo: DEFAULT_RANK_TO,
       search: '',
-      rankOneToTenOnly: true,
+      rankPreset: 'all',
     }));
     trackParseSuccess(user, result.data);
-
-    try {
-      await saveUserParseHistory(user, result.data, normalizedProjectName);
-    } catch {
-      message.warning('Parsed successfully, but path history could not be saved.');
-    }
 
     message.success(
       `Parsed ${result.data.keywords.length} valid keywords${
         result.data.ignoredRows ? `, ignored ${result.data.ignoredRows} invalid rows` : ''
       }.`,
     );
+  };
+
+  const saveProject = async () => {
+    const normalizedProjectName = projectName.trim();
+
+    if (!parsed) {
+      message.error('Parse keyword data before saving.');
+      return;
+    }
+
+    if (!normalizedProjectName) {
+      message.error('Enter a project name before saving.');
+      return;
+    }
+
+    if (saveOption === 'local') {
+      saveLocalParseHistory(parsed, normalizedProjectName);
+      message.success(`Saved ${parsed.keywords.length} keywords to LocalStorage.`);
+      return;
+    }
+
+    if (saveOption === 'firebase') {
+      if (!user) {
+        message.warning('Firebase save needs Google login.');
+        return;
+      }
+
+      try {
+        await saveUserParseHistory(user, parsed, normalizedProjectName);
+        message.success(`Saved ${parsed.keywords.length} keywords to Firebase.`);
+      } catch {
+        message.warning('Firebase history could not be saved.');
+      }
+
+      return;
+    }
+
+    message.info('Save skipped. Current save mode is Không lưu.');
   };
 
   const clearInput = () => {
@@ -110,13 +159,18 @@ export function useKeywordWorkbench() {
 
   const loadProject = async (project: UserProjectItem) => {
     try {
-      const projectPayload = await loadUserProject(user, project);
+      const projectPayload =
+        project.storageMode === 'local'
+          ? loadLocalProject(project.id)
+          : await loadUserProject(user, project);
       setProjectName(project.projectName);
+      setSaveOption(project.storageMode ?? 'firebase');
       setParsed(projectPayload);
       setRawInput(formatProjectAsInput(projectPayload));
       setFilters({
         ...defaultFilters,
         path: projectPayload.paths[0] ?? ALL_PATHS,
+        language: DEFAULT_LANGUAGE,
       });
       trackProjectLoaded(project.id, projectPayload.keywords.length);
       message.success(`Loaded ${projectPayload.keywords.length} keywords from ${project.name}.`);
@@ -127,7 +181,11 @@ export function useKeywordWorkbench() {
 
   const deleteProject = async (project: UserProjectItem) => {
     try {
-      await deleteUserProject(user, project.id);
+      if (project.storageMode === 'local') {
+        deleteLocalProject(project.id);
+      } else {
+        await deleteUserProject(user, project.id);
+      }
       trackProjectDeleted(project.id);
 
       if (project.projectName === projectName) {
@@ -171,6 +229,15 @@ export function useKeywordWorkbench() {
     );
   };
 
+  const adGroupPrompt = useMemo(
+    () => formatAdGroupPrompt(parsed?.keywords ?? []),
+    [parsed?.keywords],
+  );
+
+  const copyAdGroupPrompt = async (text: string = adGroupPrompt) => {
+    await runCopy('copy_ad_group_prompt', text, parsed?.keywords.length ?? 0, 'ua_ad_group_prompt');
+  };
+
   const runCopy = async (action: string, text: string, itemCount: number, format: string) => {
     try {
       await copyText(text);
@@ -189,10 +256,15 @@ export function useKeywordWorkbench() {
     parsed,
     filters,
     setFilters,
+    saveOption,
+    setSaveOption,
     filteredKeywords,
     rankGroups,
     pathGroups,
+    languages,
+    adGroupPrompt,
     parseInput,
+    saveProject,
     clearInput,
     loadSample,
     copyInput,
@@ -201,6 +273,7 @@ export function useKeywordWorkbench() {
     copyRank,
     copyPath,
     copyGroupedSheets,
+    copyAdGroupPrompt,
     loadProject,
     deleteProject,
   };
@@ -221,6 +294,8 @@ function formatProjectAsInput(parsed: ParsedPayload) {
           keyword: item.keyword,
           rank: item.rank,
           path: item.path,
+          languageCode: item.languageCode,
+          languageName: item.languageName,
           diff: item.diff,
           score: item.score ?? undefined,
           hot: item.hot ?? undefined,

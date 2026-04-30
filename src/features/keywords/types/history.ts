@@ -8,4 +8,5 @@ export type UserProjectItem = {
   keywordCount: number;
   rankCount: number;
   lastSeenAt: Date | null;
+  storageMode?: 'local' | 'firebase';
 };

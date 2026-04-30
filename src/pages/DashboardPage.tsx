@@ -1,5 +1,7 @@
 import { Col, Empty, Row, Tabs, Typography } from 'antd';
+import { useState } from 'react';
 import type { TabsProps } from 'antd';
+import { AdGroupPromptDialog } from '../components/common/AdGroupPromptDialog';
 import { CopyToolbar } from '../components/common/CopyToolbar';
 import { PageHeader } from '../components/common/PageHeader';
 import { StatsGrid } from '../components/common/StatsGrid';
@@ -13,6 +15,7 @@ import { useKeywordWorkbench } from '../features/keywords/hooks/useKeywordWorkbe
 
 export function DashboardPage() {
   const workbench = useKeywordWorkbench();
+  const [isAdGroupDialogOpen, setIsAdGroupDialogOpen] = useState(false);
 
   const outputTabs: TabsProps['items'] = [
     {
@@ -85,9 +88,13 @@ export function DashboardPage() {
                   onProjectNameChange={workbench.setProjectName}
                   onChange={workbench.setRawInput}
                   onParse={workbench.parseInput}
+                  onSaveProject={workbench.saveProject}
                   onClear={workbench.clearInput}
                   onLoadSample={workbench.loadSample}
                   onCopyInput={workbench.copyInput}
+                  saveOption={workbench.saveOption}
+                  onSaveOptionChange={workbench.setSaveOption}
+                  canSave={Boolean(workbench.parsed)}
                 />
               </Col>
             </Row>
@@ -95,6 +102,7 @@ export function DashboardPage() {
             <KeywordFilters
               filters={workbench.filters}
               paths={workbench.parsed?.paths ?? []}
+              languages={workbench.languages}
               onChange={workbench.setFilters}
             />
 
@@ -102,6 +110,7 @@ export function DashboardPage() {
               filteredCount={workbench.filteredKeywords.length}
               onCopyFiltered={workbench.copyFiltered}
               onCopyGroupedSheets={workbench.copyGroupedSheets}
+              onOpenAdGroupPrompt={() => setIsAdGroupDialogOpen(true)}
             />
 
             <section className="output-section">
@@ -117,6 +126,12 @@ export function DashboardPage() {
           </div>
         </section>
       </div>
+      <AdGroupPromptDialog
+        open={isAdGroupDialogOpen}
+        keywords={workbench.parsed?.keywords ?? []}
+        onClose={() => setIsAdGroupDialogOpen(false)}
+        onCopy={workbench.copyAdGroupPrompt}
+      />
     </main>
   );
 }

@@ -1,5 +1,13 @@
-import { ClearOutlined, CopyOutlined, FileTextOutlined, PlayCircleOutlined } from '@ant-design/icons';
-import { Button, Card, Input, Space, Typography } from 'antd';
+import {
+  ClearOutlined,
+  CopyOutlined,
+  FileTextOutlined,
+  PlayCircleOutlined,
+  SaveOutlined,
+} from '@ant-design/icons';
+import { Button, Card, Input, Radio, Space, Typography } from 'antd';
+import { SAVE_OPTIONS } from '../../constants/keyword';
+import type { SaveOption } from '../../constants/keyword';
 
 type JsonInputPanelProps = {
   projectName: string;
@@ -7,9 +15,13 @@ type JsonInputPanelProps = {
   onProjectNameChange: (value: string) => void;
   onChange: (value: string) => void;
   onParse: () => void;
+  onSaveProject: () => void;
   onClear: () => void;
   onLoadSample: () => void;
   onCopyInput: () => void;
+  saveOption: SaveOption;
+  onSaveOptionChange: (value: SaveOption) => void;
+  canSave: boolean;
 };
 
 export function JsonInputPanel({
@@ -18,9 +30,13 @@ export function JsonInputPanel({
   onProjectNameChange,
   onChange,
   onParse,
+  onSaveProject,
   onClear,
   onLoadSample,
   onCopyInput,
+  saveOption,
+  onSaveOptionChange,
+  canSave,
 }: JsonInputPanelProps) {
   return (
     <Card
@@ -46,7 +62,7 @@ export function JsonInputPanel({
         <div>
           <Typography.Text strong>Project name</Typography.Text>
           <Typography.Paragraph type="secondary" className="field-help">
-            One extract creates one project. Detected paths stay inside that project for future comparison.
+            Used only when saving the parsed result as a project.
           </Typography.Paragraph>
         </div>
         <Input
@@ -56,6 +72,26 @@ export function JsonInputPanel({
           maxLength={80}
           showCount
         />
+      </div>
+      <div className="project-name-row save-mode-row">
+        <div>
+          <Typography.Text strong>Save mode</Typography.Text>
+          <Typography.Paragraph type="secondary" className="field-help">
+            Save is a separate action after parsing.
+          </Typography.Paragraph>
+        </div>
+        <Space wrap>
+          <Radio.Group
+            optionType="button"
+            buttonStyle="solid"
+            value={saveOption}
+            onChange={(event) => onSaveOptionChange(event.target.value)}
+            options={SAVE_OPTIONS}
+          />
+          <Button icon={<SaveOutlined />} disabled={!canSave} onClick={onSaveProject}>
+            Save project
+          </Button>
+        </Space>
       </div>
       <Typography.Text type="secondary">
         Expected shape: root object with keyword rows at <Typography.Text code>data.data</Typography.Text>.

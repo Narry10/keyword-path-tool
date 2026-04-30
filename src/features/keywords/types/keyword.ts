@@ -1,3 +1,5 @@
+import type { RankPreset } from '../../../constants/keyword';
+
 export type CopyFormat = 'comma' | 'lines' | 'tsv';
 
 export type KeywordItem = {
@@ -5,6 +7,8 @@ export type KeywordItem = {
   keyword: string;
   rank: number;
   path: string;
+  languageCode: string;
+  languageName: string;
   diff: number | null;
   score?: number | null;
   hot?: number | null;
@@ -16,15 +20,17 @@ export type ParsedPayload = {
   keywords: KeywordItem[];
   paths: string[];
   ranks: number[];
+  languages: string[];
   ignoredRows: number;
 };
 
 export type FilterState = {
   path: string;
+  language: string;
   rankFrom: number;
   rankTo: number;
   search: string;
-  rankOneToTenOnly: boolean;
+  rankPreset: RankPreset;
   diffFrom?: number | null;
   diffTo?: number | null;
 };

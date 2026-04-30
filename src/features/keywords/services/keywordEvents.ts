@@ -42,7 +42,7 @@ export function trackFilterChange(filters: FilterState, filteredCount: number) {
     rank_from: filters.rankFrom,
     rank_to: filters.rankTo,
     has_search: Boolean(filters.search.trim()),
-    rank_one_to_ten_only: filters.rankOneToTenOnly,
+    rank_preset: filters.rankPreset,
     filtered_count: filteredCount,
   });
 }

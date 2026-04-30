@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { App } from 'antd';
 import { useAuth } from '../../../app/providers/authContext';
 import { subscribeUserProjects } from '../services/userKeywordHistory';
+import { subscribeLocalProjects } from '../services/localKeywordHistory';
 import type { UserProjectItem } from '../types/history';
 
 export function useUserPathHistory() {
@@ -9,6 +10,14 @@ export function useUserPathHistory() {
   const { user } = useAuth();
   const [items, setItems] = useState<UserProjectItem[]>([]);
   const [isLoading, setIsLoading] = useState(Boolean(user));
+  const [firebaseItems, setFirebaseItems] = useState<UserProjectItem[]>([]);
+  const [localItems, setLocalItems] = useState<UserProjectItem[]>([]);
+
+  useEffect(() => {
+    setItems([...localItems, ...firebaseItems.map((item) => ({ ...item, storageMode: 'firebase' as const }))]);
+  }, [firebaseItems, localItems]);
+
+  useEffect(() => subscribeLocalProjects(setLocalItems), []);
 
   useEffect(() => {
     setIsLoading(Boolean(user));
@@ -16,7 +25,7 @@ export function useUserPathHistory() {
     return subscribeUserProjects(
       user,
       (nextItems) => {
-        setItems(nextItems);
+        setFirebaseItems(nextItems);
         setIsLoading(false);
       },
       () => {

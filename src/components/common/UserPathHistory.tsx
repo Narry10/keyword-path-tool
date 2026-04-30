@@ -86,6 +86,9 @@ export function UserPathHistory({ onLoadProject, onDeleteProject }: UserPathHist
                 </Typography.Text>
                 <Space wrap>
                   <Tag className="project-name-tag">{item.projectName}</Tag>
+                  <Tag color={item.storageMode === 'local' ? 'blue' : 'green'}>
+                    {item.storageMode === 'local' ? 'Local' : 'Firebase'}
+                  </Tag>
                   <Tag>{item.pathCount} paths</Tag>
                   <Tag>{item.keywordCount} keywords</Tag>
                   <Tag>{item.rankCount} ranks</Tag>

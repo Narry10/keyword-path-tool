@@ -1,5 +1,6 @@
 import { UNKNOWN_PATH } from '../constants/keyword';
 import type { KeywordItem, ParseResult } from '../features/keywords/types/keyword';
+import { detectKeywordLanguage } from '../features/keywords/utils/detectLanguage';
 
 type RawKeywordRow = Record<string, unknown>;
 
@@ -57,11 +58,15 @@ function normalizeKeywordRow(row: unknown, sourceIndex: number): KeywordItem | n
     return null;
   }
 
+  const language = detectKeywordLanguage(keyword);
+
   return {
     id: `${sourceIndex}-${keyword}-${rank}`,
     keyword,
     rank,
     path: normalizePath(record),
+    languageCode: language.languageCode,
+    languageName: language.languageName,
     diff: parseNumber(record.diff),
     score: parseNumber(record.score),
     hot: parseNumber(record.hot),
@@ -123,6 +128,9 @@ export function parseKeywordPayload(rawInput: string): ParseResult {
     a.localeCompare(b),
   );
   const ranks = Array.from(new Set(keywords.map((item) => item.rank))).sort((a, b) => a - b);
+  const languages = Array.from(new Set(keywords.map((item) => item.languageCode))).sort((a, b) =>
+    a.localeCompare(b),
+  );
 
   return {
     ok: true,
@@ -131,6 +139,7 @@ export function parseKeywordPayload(rawInput: string): ParseResult {
       keywords,
       paths,
       ranks,
+      languages,
       ignoredRows: extracted.rows.length - keywords.length,
     },
   };
